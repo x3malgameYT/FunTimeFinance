@@ -6,7 +6,7 @@
 
 ## Быстрый запуск Windows
 
-Скачайте Windows ZIP из [Releases](https://github.com/x3malgameYT/FunTimeFinance/releases/latest), распакуйте и запустите `FunTimeFinance/FunTimeFinance.exe`. В папке проекта доступны **`Запустить.cmd`** и **`dist/1.1.0/FunTimeFinance/FunTimeFinance.exe`**. Python и библиотеки уже включены. Для передачи другому игроку нужна **вся папка `FunTimeFinance`**, включая `_internal`; отдельный EXE без неё не работает.
+Скачайте Windows ZIP из [Releases](https://github.com/x3malgameYT/FunTimeFinance/releases/latest), распакуйте и запустите `FunTimeFinance/FunTimeFinance.exe`. В папке проекта доступны **`Запустить.cmd`** и собранные версии в **`dist/<версия>/FunTimeFinance/`**. Python и библиотеки уже включены. Для передачи другому игроку нужна **вся папка `FunTimeFinance`**, включая `_internal`; отдельный EXE без неё не работает.
 
 ## Обновления из приложения
 

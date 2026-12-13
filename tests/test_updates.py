@@ -159,8 +159,9 @@ class UpdateTests(unittest.TestCase):
             self.assertIsNone(active_executable(self.data,'1.1.0'))
         installed=self.prepare()
         activate_installation(self.data,installed.executable,installed.version)
-        (installed.executable.parent/MARKER).write_text('{}')
-        self.assertIsNone(active_executable(self.data,'1.1.0'))
+        for malformed in ('{}','[]','null','"invalid"','{"version":"1.2.0","sha256":123}'):
+            (installed.executable.parent/MARKER).write_text(malformed)
+            self.assertIsNone(active_executable(self.data,'1.1.0'))
 
     def test_failed_activation_preserves_previous_pointer(self):
         installed=self.prepare()

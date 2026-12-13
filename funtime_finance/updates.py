@@ -242,7 +242,7 @@ def validate_installation(data_dir,executable,version):
     if not executable.is_relative_to(data_dir/'app-versions') or executable.name!=expected_name or not executable.is_file():
         raise UpdateError('Исполняемый файл находится вне каталога обновлений')
     marker=_read_json_file(executable.parent/MARKER)
-    if marker.get('version')!=version or not re.fullmatch('[0-9a-f]{64}',marker.get('sha256','')):
+    if not isinstance(marker,dict) or marker.get('version')!=version or not isinstance(marker.get('sha256'),str) or not re.fullmatch('[0-9a-f]{64}',marker['sha256']):
         raise UpdateError('Не удалось подтвердить установленную версию')
     version_tuple(version)
     return executable
