@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from PySide6.QtWidgets import QApplication,QDialog,QDialogButtonBox,QPushButton
-from PySide6.QtCore import Qt,QAbstractAnimation,QPoint
+from PySide6.QtCore import Qt,QAbstractAnimation,QPoint,QEvent
 from PySide6.QtTest import QTest
 from funtime_finance.db import Database
 from funtime_finance.demo import seed_demo
@@ -190,15 +190,18 @@ class UITests(unittest.TestCase):
 
     def test_hover_is_smooth_and_does_not_change_selection(self):
         nav=self.window.nav[1]
-        QTest.mouseMove(self.window,QPoint(1000,100))
-        QTest.mouseMove(nav,nav.rect().center())
+        # Offscreen Windows may not deliver native cursor transitions. Dispatch
+        # the Qt events directly so animation checks do not depend on focus.
+        APP.sendEvent(nav,QEvent(QEvent.Leave))
+        QTest.qWait(220)
+        APP.sendEvent(nav,QEvent(QEvent.Enter))
         QTest.qWait(70)
         self.assertGreater(nav.hoverProgress,0)
         self.assertLess(nav.hoverProgress,1)
         self.assertEqual(self.window.stack.currentIndex(),0)
         QTest.qWait(180)
         self.assertAlmostEqual(nav.hoverProgress,1)
-        QTest.mouseMove(self.window,QPoint(1000,100))
+        APP.sendEvent(nav,QEvent(QEvent.Leave))
         QTest.qWait(220)
         self.assertAlmostEqual(nav.hoverProgress,0)
         self.assertEqual(nav.hover_animation.state(),QAbstractAnimation.Stopped)

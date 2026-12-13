@@ -56,11 +56,11 @@ def main():
             from .updates import activate_installation
             from . import __version__
             activate_installation(directory,sys.executable,__version__)
-            if db.setting('autostart',False):
-                try:
-                    from .platform import set_autostart
-                    set_autostart(True)
-                except Exception:logging.exception('Could not update autostart path')
+        if getattr(sys,'frozen',False) and not args.smoke_test and db.setting('autostart',False):
+            try:
+                from .platform import set_autostart
+                set_autostart(True)
+            except Exception:logging.exception('Could not update autostart path')
         if args.wait_for_update and args.resume_log and db.setting('admin_permission',False):
             saved=db.setting(f'log_path:{window.ledger.profile}')
             if saved and Path(saved).resolve()==args.resume_log.resolve():

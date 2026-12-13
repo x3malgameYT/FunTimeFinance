@@ -66,6 +66,12 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual(release.sha256,hashlib.sha256(b'archive').hexdigest())
         with self.assertRaises(UpdateError):release_from_metadata(raw,'1.1.0','linux-x64')
 
+    def test_installer_asset_does_not_change_portable_update_selection(self):
+        raw=metadata()
+        raw['assets'].insert(0,{'name':'FunTimeFinance-1.2.0-windows-x64-setup.exe','state':'uploaded','size':100,'digest':None})
+        release=release_from_metadata(raw,'1.1.0','windows-x64')
+        self.assertTrue(release.url.endswith('FunTimeFinance-1.2.0-windows-x64.zip'))
+
     def test_drafts_prereleases_wrong_hosts_and_missing_hash_rejected(self):
         for change in ({'draft':True},{'prerelease':True},{'tag_name':'not a version'}):
             with self.assertRaises(UpdateError):release_from_metadata(dict(metadata(),**change),'1.1.0','windows-x64')

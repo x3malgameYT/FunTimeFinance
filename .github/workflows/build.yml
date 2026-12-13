@@ -54,6 +54,16 @@ jobs:
           $process = Start-Process dist/FunTimeFinance/FunTimeFinance.exe -ArgumentList '--smoke-test --data-dir build/frozen-smoke' -Wait -PassThru -WindowStyle Hidden
           if ($process.ExitCode -ne 0) { throw "Smoke test failed: $($process.ExitCode)" }
       - run: python scripts/package_release.py --platform ${{ matrix.target }}
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        run: python scripts/build_installer.py
+      - name: Test Windows installation and removal
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = python -c "from funtime_finance import __version__; print(__version__)"
+          python scripts/test_installer.py --installer "dist/release-assets/FunTimeFinance-$version-windows-x64-setup.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Installer integration failed' }
       - uses: actions/upload-artifact@v4
         with:
           name: release-${{ matrix.target }}

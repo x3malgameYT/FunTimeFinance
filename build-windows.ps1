@@ -20,4 +20,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Сборка не удалась' }
 if ($LASTEXITCODE -ne 0) { throw 'Код сборки не совпадает с исходниками' }
 & $TaskPython scripts/collect_licenses.py $TaskBundle
 Copy-Item -LiteralPath 'README.md','THIRD_PARTY_NOTICES.md','VERIFICATION.md','CHANGELOG.md' -Destination $TaskBundle
-Write-Host "Готово: $TaskBundle\FunTimeFinance.exe. Для распространения упакуйте всю папку."
+$TaskAssets = Join-Path $TaskDist 'release-assets'
+& $TaskPython scripts/package_release.py --bundle $TaskBundle --output $TaskAssets --platform windows-x64
+if ($LASTEXITCODE -ne 0) { throw 'Не удалось подготовить ZIP' }
+& $TaskPython scripts/build_installer.py --bundle $TaskBundle --output $TaskAssets
+if ($LASTEXITCODE -ne 0) { throw 'Не удалось подготовить установщик. Нужен Inno Setup 6 или ISCC_PATH' }
+Write-Host "Готово: установщик и ZIP находятся в $TaskAssets."

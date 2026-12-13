@@ -10,11 +10,10 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from funtime_finance import __version__
 from funtime_finance.updates import version_tuple
 
-def package_release(bundle,output,target):
+def release_files(bundle,target):
     version_tuple(__version__)
     if target not in ('windows-x64','linux-x64'):raise ValueError('Unsupported platform')
     bundle=Path(bundle).resolve()
-    output=Path(output)
     executable=bundle/('FunTimeFinance.exe' if target=='windows-x64' else 'FunTimeFinance')
     if not executable.is_file() or not (bundle/'_internal').is_dir():raise ValueError('Incomplete PyInstaller bundle')
     files=sorted(p for p in bundle.rglob('*') if p.is_file())
@@ -24,6 +23,12 @@ def package_release(bundle,output,target):
         # dereferences them into ordinary files; links outside the bundle fail.
         if (path.is_symlink() and not path.resolve().is_relative_to(bundle)) or any(part in {'.git','.aws','.codex','.venv','app-versions','updates'} for part in relative.parts) or path.name.lower().endswith(('.db','.sqlite','.sqlite3','.log','-wal','-shm')) or path.name.startswith('.env') or path.name in ('current-version.json','.funtime-install.json'):
             raise ValueError(f'User data or unsafe file found: {relative}')
+    return files
+
+def package_release(bundle,output,target):
+    bundle=Path(bundle).resolve()
+    output=Path(output)
+    files=release_files(bundle,target)
     output.mkdir(parents=True,exist_ok=True)
     name=f'FunTimeFinance-{__version__}-{target}.zip'
     archive=output/name
