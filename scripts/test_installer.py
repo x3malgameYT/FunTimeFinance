@@ -9,9 +9,30 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from funtime_finance import __version__
 from scripts.build_installer import UNINSTALL_KEY
+
+def wait_for_uninstall_log(log,timeout=30):
+    # Inno's temporary uninstaller clone terminates the original executable
+    # before its final script events finish. Waiting for the original PID alone
+    # can observe registry cleanup halfway through. The log stays open until
+    # the clone has completed those events.
+    import ctypes
+    from ctypes import wintypes
+    kernel=ctypes.WinDLL('kernel32',use_last_error=True)
+    kernel.CreateFileW.argtypes=[wintypes.LPCWSTR,wintypes.DWORD,wintypes.DWORD,ctypes.c_void_p,wintypes.DWORD,wintypes.DWORD,wintypes.HANDLE]
+    kernel.CreateFileW.restype=wintypes.HANDLE
+    kernel.CloseHandle.argtypes=[wintypes.HANDLE]
+    deadline=time.monotonic()+timeout
+    while time.monotonic()<deadline:
+        handle=kernel.CreateFileW(str(log),0x80000000,0,None,3,0,None)
+        if handle!=ctypes.c_void_p(-1).value:
+            kernel.CloseHandle(handle)
+            return
+        time.sleep(0.1)
+    raise AssertionError('Temporary uninstaller did not finish and close its log')
 
 def test_installer(installer):
     if os.environ.get('GITHUB_ACTIONS')!='true' or os.environ.get('RUNNER_OS')!='Windows':
@@ -67,6 +88,7 @@ def test_installer(installer):
         uninstaller=destination/'unins000.exe'
         process=subprocess.run([str(uninstaller),'/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',f'/LOG={directory / "uninstall.log"}'],timeout=180)
         assert process.returncode==0,'Uninstaller failed'
+        wait_for_uninstall_log(directory/'uninstall.log')
         assert not executable.exists(),'Program files were not removed'
         assert not (menu/'FunTime Finance.lnk').exists(),'Start menu shortcut was not removed'
         assert not desktop.exists(),'Desktop shortcut was not removed'
