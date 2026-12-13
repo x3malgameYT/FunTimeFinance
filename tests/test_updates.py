@@ -88,7 +88,7 @@ class UpdateTests(unittest.TestCase):
     def test_download_verifies_and_stages_without_changing_database(self):
         installed=self.prepare()
         self.assertTrue(installed.executable.is_file())
-        self.assertTrue(installed.executable.resolve().is_relative_to(self.data/'app-versions'))
+        self.assertTrue(installed.executable.resolve().is_relative_to((self.data/'app-versions').resolve()))
         self.assertFalse((self.data/'current-version.json').exists())
         self.assertEqual(self.db.read_bytes(),b'untouched user database')
         self.assertEqual(list((self.data/'updates').iterdir()),[])
