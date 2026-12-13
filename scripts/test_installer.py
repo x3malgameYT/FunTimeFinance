@@ -26,14 +26,17 @@ def test_installer(installer):
     backups=data/'backups'
     backups.mkdir()
     (backups/'keep.db').write_bytes(b'backup sentinel')
-    group='FunTime Finance Installer QA'
+    # DisableProgramGroupPage=yes intentionally ignores /GROUP. Verify the
+    # actual default folder used by the shipped installer.
+    group='FunTime Finance'
     menu=Path(os.environ['APPDATA'])/'Microsoft/Windows/Start Menu/Programs'/group
+    if menu.exists():raise RuntimeError('Start menu folder already exists; refusing to overwrite it')
     desktop=Path(os.environ['USERPROFILE'])/'Desktop/FunTime Finance.lnk'
     if desktop.exists():raise RuntimeError('Desktop shortcut already exists; refusing to overwrite it')
     with tempfile.TemporaryDirectory(prefix='funtime-installer-') as directory:
         directory=Path(directory).resolve()
         destination=directory/'Installed app with spaces'
-        result=subprocess.run([str(Path(installer).resolve()),'/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',f'/DIR={destination}',f'/GROUP={group}','/TASKS=desktopicon',f'/LOG={directory / "setup.log"}'],timeout=180)
+        result=subprocess.run([str(Path(installer).resolve()),'/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',f'/DIR={destination}','/TASKS=desktopicon',f'/LOG={directory / "setup.log"}'],timeout=180)
         if result.returncode!=0:raise RuntimeError(f'Installer failed with exit code {result.returncode}')
         executable=destination/'versions'/__version__/'FunTimeFinance.exe'
         assert executable.is_file(),'Installed executable missing'

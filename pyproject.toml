@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "funtime-finance"
-version = "1.2.0"
+version = "1.2.1"
 description = "Локальный учёт торговли, ресурсов и производства"
 requires-python = ">=3.12"
 dependencies = ["PySide6>=6.8,<7", "pyqtgraph>=0.13.7,<0.15", "numpy>=2,<3", "regex>=2024.11,<2027"]
