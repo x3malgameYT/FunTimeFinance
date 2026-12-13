@@ -1,7 +1,7 @@
 @echo off
 cd /d "%~dp0"
-if exist "dist\1.2.1\FunTimeFinance\FunTimeFinance.exe" (
-    start "" "dist\1.2.1\FunTimeFinance\FunTimeFinance.exe"
+if exist "dist\1.2.2\FunTimeFinance\FunTimeFinance.exe" (
+    start "" "dist\1.2.2\FunTimeFinance\FunTimeFinance.exe"
     exit /b
 )
 if exist "dist\1.1.1\FunTimeFinance\FunTimeFinance.exe" (
