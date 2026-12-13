@@ -1,0 +1,8 @@
+# Versions used for the verified Windows build. Cross-platform direct dependencies.
+PySide6==6.12.1
+pyqtgraph==0.14.0
+numpy==2.5.5
+regex==2026.12.10
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.11
+setuptools==84.2.1

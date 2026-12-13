@@ -1,0 +1,5 @@
+[12:01:00] [Render thread/INFO]: [System] [CHAT] [☃] У Вас купили Тестовое зелье x8 за $1,200,000 на /ah
+[12:01:01] [Render thread/INFO]: [System] [CHAT] [☃] Вы успешно купили Уровень 15 x64 за $3,200,000!
+[12:02:00] [Render thread/INFO]: [System] [CHAT] [✔] Предметы успешно перевыставлены!
+[12:02:01] [Render thread/INFO]: [System] [CHAT] [☃] У Вас купили Тестовое зелье x8 за $1,200,000 на /ah
+[12:03:00] [Render thread/INFO]: [System] [CHAT] [☃] На продажу успешно выставлено 7 предметов по $1,200,000!
